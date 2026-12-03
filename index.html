@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>そろばん</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#F6F3EC">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F6F3EC;--sheet:#FBF9F4;--white:#fff;--ink:#26221E;--sub:#6E665C;--rule:#DCD5C7;--shu:#B5432F;--wave:#2F4F8A;--ok:#3D7A55;--mid:#9A6A1E;--pur:#7B4F9A;
+  --wood:#5A3A22;--board:#EFE6D6;--rod:#B9A58A;--bead:#3A2A1E;--thumb:#2F4F8A;--idx:#B5432F}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"M PLUS Rounded 1c","Hiragino Sans","Noto Sans CJK JP",sans-serif;font-size:16px;line-height:1.65}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:560px;margin:0 auto;padding:14px 16px 80px}
+.hd{display:flex;align-items:center;gap:.6rem;margin:2px 0 14px}.hd h1{margin:0;font-size:1.35rem;letter-spacing:.16em;flex:1}.hd .ver{font-size:.72rem;color:var(--sub)}
+.back{border:0;background:none;font-size:1.6rem;line-height:1;color:var(--sub);padding:0 .3rem 0 0}
+/* 計算を見る */
+.ask{display:flex;gap:.5rem;align-items:center;background:#fff;border:1px solid var(--rule);border-radius:18px;padding:.45rem .5rem .45rem .9rem}
+.ask input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:1.35rem;font-weight:800;background:none;font-variant-numeric:tabular-nums}
+.ask .go{border:0;border-radius:14px;background:var(--ink);color:var(--paper);font-weight:800;padding:.45rem .95rem;font-size:1rem}
+.ops{display:flex;gap:.4rem;margin:.5rem 0 0}.ops button{flex:1;border:1px solid var(--rule);background:#fff;border-radius:12px;padding:.3rem 0;font-size:1.15rem;font-weight:800}
+.err{color:var(--shu);font-size:.85rem;margin:.4rem .2rem 0;min-height:1.2em}
+/* 目次 */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.tile{background:#fff;border:1px solid var(--rule);border-radius:18px;padding:14px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:7px}
+.tile .mk{width:58px;height:58px;border-radius:17px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:27px;font-weight:800}
+.tile span{font-size:.8rem;font-weight:700}
+/* 頁 */
+.pg h2{font-size:1.5rem;margin:.2rem 0 .8rem;display:flex;align-items:center;gap:.6rem}.pg h2 .mk{width:44px;height:44px;border-radius:13px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:21px}
+.pg h3{font-size:1.05rem;margin:1.4rem 0 .5rem}
+.pg p{margin:.4rem 0}.pg .lead{font-size:1.02rem}
+.card{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:.8rem .95rem;margin:.6rem 0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:.4rem 0}.steps li{counter-increment:s;position:relative;padding:.35rem 0 .35rem 2.2rem}.steps li::before{content:counter(s);position:absolute;left:0;top:.38rem;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--c,var(--ink));color:#fff;display:grid;place-items:center;font-size:.85rem;font-weight:800}
+.rules{display:grid;gap:.5rem}.rule{display:flex;align-items:center;gap:.7rem;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:.55rem .7rem}.rule .t{flex:1;font-weight:700}.rule .t small{display:block;font-weight:400;color:var(--sub);font-size:.78rem}
+.fg{display:inline-grid;place-items:center;min-width:2.2rem;height:2.2rem;padding:0 .45rem;border-radius:999px;color:#fff;font-weight:800;font-size:.95rem}.fg.thumb{background:var(--thumb)}.fg.idx{background:var(--idx)}.fg.both{background:linear-gradient(90deg,var(--thumb) 50%,var(--idx) 50%)}
+.play{border:0;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--ink);color:var(--paper);font-size:.9rem;flex:none}
+.ex{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0}.ex button{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:.25rem .8rem;font-weight:800;font-variant-numeric:tabular-nums}
+.note{font-size:.84rem;color:var(--sub)}
+.kbd{display:inline-block;border:1px solid var(--rule);border-radius:6px;padding:0 .35rem;background:#fff;font-size:.85rem}
+/* 型の表 */
+.ktab{display:grid;grid-template-columns:2rem repeat(9,1fr);gap:3px;margin-top:.4rem}.ktab .h{display:grid;place-items:center;font-size:.78rem;font-weight:800;color:var(--sub)}
+.ktab button{border:0;border-radius:7px;height:2.3rem;color:#fff;font-weight:800;font-size:.8rem;padding:0;font-variant-numeric:tabular-nums}
+.k-direct{background:#B8AE9E}.k-five{background:var(--wave)}.k-ten{background:var(--ok)}.k-both{background:var(--shu)}
+.leg{display:flex;flex-wrap:wrap;gap:.3rem .9rem;margin:.7rem 0;font-size:.8rem;font-weight:700;color:var(--sub)}.leg span{display:flex;align-items:center;gap:.35rem}.leg i{width:.9rem;height:.9rem;border-radius:4px;display:inline-block}
+.tabsw{display:flex;gap:.4rem;margin:.2rem 0 .3rem}.tabsw button{flex:1;border:1px solid var(--rule);background:#fff;border-radius:12px;padding:.35rem 0;font-weight:800}.tabsw button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+/* 再生のシート */
+.sheet{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:var(--paper)}
+.sheet[hidden]{display:none}
+.sh-top{display:flex;align-items:center;gap:.5rem;padding:max(10px,env(safe-area-inset-top)) 14px 4px}.sh-top .x{border:0;background:none;font-size:1.6rem;color:var(--sub);line-height:1}.sh-top .ttl{flex:1;font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;text-align:center}
+.sh-body{flex:1;overflow:auto;padding:4px 14px 10px;max-width:640px;width:100%;margin:0 auto}
+.eq{display:flex;justify-content:center;gap:.15rem;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums;margin:.2rem 0 .5rem;flex-wrap:wrap}.eq b{padding:0 .1rem;border-radius:6px}.eq b.on{background:#F6E3DE;color:var(--shu)}
+.val{text-align:center;font-size:2.1rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;margin:.1rem 0 .4rem}.val small{font-size:.9rem;color:var(--sub);font-weight:700;margin-left:.3rem}
+.cap{display:flex;align-items:center;gap:.6rem;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:.5rem .7rem;min-height:3.4rem;margin-top:.6rem}.cap .t{flex:1;font-weight:700;line-height:1.35}.cap .t small{display:block;color:var(--sub);font-weight:400;font-size:.78rem}
+.ctl{display:flex;justify-content:center;align-items:center;gap:.7rem;margin:.7rem 0 .2rem}.ctl button{border:1px solid var(--rule);background:#fff;border-radius:50%;width:3rem;height:3rem;font-size:1rem}.ctl .pp{width:3.7rem;height:3.7rem;background:var(--ink);color:var(--paper);border-color:var(--ink);font-size:1.25rem}
+.spd{display:flex;justify-content:center;gap:.4rem;margin:.3rem 0}.spd button{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:.1rem .7rem;font-size:.8rem;font-weight:700;color:var(--sub)}.spd button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.prog{height:5px;border-radius:3px;background:#E6E0D4;overflow:hidden;margin:.5rem 0}.prog i{display:block;height:100%;background:var(--ok);width:0}
+.phs{display:flex;flex-direction:column;gap:.3rem;margin-top:.7rem}.phs button{display:flex;align-items:center;gap:.6rem;text-align:left;border:1px solid var(--rule);background:#fff;border-radius:12px;padding:.4rem .7rem;font-weight:700;font-variant-numeric:tabular-nums}.phs button.on{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}.phs button.done{color:var(--sub)}.phs button small{margin-left:auto;font-size:.72rem;color:var(--sub);font-weight:400}
+/* そろばん */
+.sb{position:relative;margin:0 auto;background:var(--wood);border-radius:12px;touch-action:manipulation}
+.sb .in{position:absolute;background:var(--board);border-radius:7px}
+.sb .rod{position:absolute;width:3px;background:var(--rod);border-radius:2px}
+.sb .beam{position:absolute;height:6px;background:var(--wood)}
+.sb .dot{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--board)}
+.sb .bd{position:absolute;border-radius:50%;background:var(--bead);transition:top .26s cubic-bezier(.3,.7,.3,1),background .2s}
+.sb .bd.hl{background:var(--shu)}.sb .bd.hl.thumb{background:var(--thumb)}
+.sb .rn{position:absolute;text-align:center;font-size:.7rem;font-weight:800;color:var(--sub);font-variant-numeric:tabular-nums}
+.sb .rn.u{color:var(--ink)}
+.sb .badge{position:absolute;z-index:3;display:flex;align-items:center;gap:2px;transform:translate(-50%,-50%);pointer-events:none;transition:opacity .15s}
+.sb .badge i{font-style:normal;color:#fff;font-weight:800;font-size:.78rem;border-radius:999px;padding:.05rem .4rem;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sb .badge i.thumb{background:var(--thumb)}.sb .badge i.idx{background:var(--idx)}
+.sb .col{position:absolute;border-radius:6px;background:rgba(181,67,47,.10)}
+.mini{display:flex;justify-content:center}
+@media (prefers-reduced-motion:reduce){.sb .bd{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="sheet" id="sheet" hidden>
+  <div class="sh-top"><button class="x" data-close aria-label="閉じる">×</button><div class="ttl" id="sh-ttl"></div><span style="width:1.6rem"></span></div>
+  <div class="sh-body" id="sh-body"></div>
+</div>
+<script>
+/* そろばんの運珠のエンジン:盤(各桁の数 0〜9)に対して、珠の動き(1手ずつ)と指を出す
+   1手 = { r: 桁, f: 五珠の動き(+1 入れる / -1 払う / 0), o: 一珠の動き(+k 入れる / -k 払う), fg: 指, kind: 型 }
+   指の決まり(二指法):一珠を入れる=親指、一珠を払う=人差し指、五珠を入れる・払う=人差し指。
+   6〜9を入れる(五珠と一珠)=親指と人差し指で挟んで同時。6〜9を払う=人差し指で一珠→五珠の順(2手)。 */
+var SR = (function () {
+  function fingerOf(f, o) {
+    if (f && o > 0) return "both";          // 挟み入れ
+    if (f) return "idx";                    // 五珠は人差し指
+    return o > 0 ? "thumb" : "idx";         // 一珠:入れる=親指、払う=人差し指
+  }
+  function mv(st, r, f, o, kind, note) {
+    st.b[r] += f * 5 + o;
+    st.moves.push({ r: r, f: f, o: o, fg: fingerOf(f, o), kind: kind, note: note || "", v: st.b.slice() });
+  }
+  /* 桁 r に n(1〜9)を足す。繰り上がりは左の桁へ(続けて繰り上がることもある) */
+  function addDigit(st, r, n, tag) {
+    if (!n) return;
+    var d = st.b[r], a = d >= 5, b = d % 5, c = n >= 5, e = n % 5;
+    if (d + n < 10) {
+      if (b + e <= 4 && !(c && a)) {
+        if (c && e) mv(st, r, 1, e, "direct", "五珠と一珠" + e + "を挟んで同時に入れる");
+        else if (c) mv(st, r, 1, 0, "direct", "五珠を入れる");
+        else mv(st, r, 0, e, "direct", "一珠" + e + "を入れる");
+        return "direct";
+      }
+      // 5の合成:五珠を入れてから、多い分(5−n)を払う
+      mv(st, r, 1, 0, "five", "五珠を入れる(5の合成)");
+      mv(st, r, 0, -(5 - e), "five", "一珠" + (5 - e) + "を払う(5−" + n + "=" + (5 - e) + ")");
+      return "five";
+    }
+    // 10の合成:この桁から(10−n)を払ってから、左の桁に1を入れる
+    var k = 10 - n, sub = subNoBorrow(st, r, k, "ten");
+    if (r - 1 < 0) throw new Error("左に桁がない");
+    var leftKind = addDigit(st, r - 1, 1, tag);
+    st.moves[st.moves.length - 1].carry = true;
+    return sub === "five" ? "both" : "ten";
+  }
+  /* 桁 r から k を、繰り下がりなしで引く(d≧k のとき) */
+  function subNoBorrow(st, r, k, ctx) {
+    var d = st.b[r], a = d >= 5, b = d % 5, c = k >= 5, e = k % 5, lbl = ctx === "ten" ? "(10−" + (10 - k) + "=" + k + "を払う)" : "";
+    if (b >= e && (!c || a)) {
+      if (c && e) { mv(st, r, 0, -e, ctx === "ten" ? "ten" : "direct", "一珠" + e + "を払う" + lbl); mv(st, r, -1, 0, ctx === "ten" ? "ten" : "direct", "続けて五珠を払う"); }
+      else if (c) mv(st, r, -1, 0, ctx === "ten" ? "ten" : "direct", "五珠を払う" + lbl);
+      else mv(st, r, 0, -e, ctx === "ten" ? "ten" : "direct", "一珠" + e + "を払う" + lbl);
+      return "direct";
+    }
+    // 5の分解:5から引いた残り(5−k)を入れてから、五珠を払う
+    mv(st, r, 0, 5 - e, "five", "一珠" + (5 - e) + "を入れる(5−" + k + "=" + (5 - e) + ")" + lbl);
+    mv(st, r, -1, 0, "five", "五珠を払う(5の分解)");
+    return "five";
+  }
+  /* 桁 r から n(1〜9)を引く。繰り下がりは左の桁から */
+  function subDigit(st, r, n) {
+    if (!n) return;
+    var d = st.b[r];
+    if (d >= n) return subNoBorrow(st, r, n, "");
+    // 10の分解:左の桁から1を払ってから、この桁に(10−n)を入れる
+    if (r - 1 < 0) throw new Error("左に桁がない");
+    subDigit(st, r - 1, 1);
+    st.moves[st.moves.length - 1].borrow = true;
+    var m = 10 - n, d2 = st.b[r], a = d2 >= 5, b = d2 % 5, c = m >= 5, e = m % 5, kind;
+    if (b + e <= 4 && !(c && a)) {
+      var nt = "(10−" + n + "=" + m + "を入れる)";
+      if (c && e) mv(st, r, 1, e, "ten", "五珠と一珠" + e + "を挟んで同時に入れる" + nt);
+      else if (c) mv(st, r, 1, 0, "ten", "五珠を入れる" + nt);
+      else mv(st, r, 0, e, "ten", "一珠" + e + "を入れる" + nt);
+      kind = "ten";
+    } else {
+      mv(st, r, 1, 0, "five", "五珠を入れる(10−" + n + "=" + m + "。5の合成)");
+      mv(st, r, 0, -(5 - e), "five", "一珠" + (5 - e) + "を払う");
+      kind = "both";
+    }
+    return kind;
+  }
+  /* 型の分類(表の色):そのまま / 5の合成・分解 / 10の合成・分解 / 5と10 */
+  function kindAdd(d, n) { var st = { b: [0, d], moves: [] }; return addDigit(st, 1, n); }
+  function kindSub(d, n) { var st = { b: [1, d], moves: [] }; return subDigit(st, 1, n); }
+  function digitsOf(x) { return String(x).split("").map(Number); }
+  return { addDigit: addDigit, subDigit: subDigit, kindAdd: kindAdd, kindSub: kindSub, digitsOf: digitsOf, mv: mv };
+})();
+
+/* ───── 計算の組み立て:置く・足す・引く・掛ける(両落とし)・割る(商除法) ───── */
+(function (SR) {
+  function blank(R) { return { b: new Array(R).fill(0), moves: [] }; }
+  function phase(st, P, title, fn) { var s = st.moves.length; fn(); P.push({ title: title, from: s, to: st.moves.length }); }
+  // a ± b ± c …(整数・小数)
+  SR.chain = function (terms) {
+    var dec = 0; terms.forEach(function (t) { var f = (t.s.split(".")[1] || ""); dec = Math.max(dec, f.length); });
+    var intLen = 0; terms.forEach(function (t) { intLen = Math.max(intLen, t.s.split(".")[0].replace(/^0+/, "").length); });
+    var R = Math.max(13, intLen + dec + 3), U = R - 1 - dec, st = blank(R), P = [];
+    var total = 0;
+    terms.forEach(function (t, i) {
+      var ip = t.s.split(".")[0], fp = (t.s.split(".")[1] || "") ;
+      var digs = (ip + fp).split("").map(Number), last = U + fp.length;
+      var title = i === 0 ? t.s + " を置く" : (t.op === "+" ? "＋ " : "− ") + t.s;
+      phase(st, P, title, function () {
+        digs.forEach(function (d, k) { var r = last - (digs.length - 1 - k); if (!d) return; if (t.op === "-") SR.subDigit(st, r, d); else SR.addDigit(st, r, d); });
+      });
+    });
+    return { R: R, U: U, dec: dec, b0: new Array(R).fill(0), moves: st.moves, phases: P, b: st.b };
+  };
+  // 掛け算(両落とし):どちらも置かずに、九九の答えを2桁ずつ足していく
+  SR.mul = function (A, B) {
+    var x = A.split("").map(Number), y = B.split("").map(Number), m = x.length, n = y.length;
+    var R = Math.max(13, m + n + 3), U = R - 1, st = blank(R), P = [], top = U - (m + n - 1);
+    x.forEach(function (xi, i) { y.forEach(function (yj, j) {
+      var p = xi * yj, t = Math.floor(p / 10), o = p % 10, r = top + i + j;
+      phase(st, P, xi + "×" + yj + "=" + (p < 10 ? "0" + p : p), function () { if (t) SR.addDigit(st, r, t); if (o) SR.addDigit(st, r + 1, o); });
+      P[P.length - 1].hl = [i, j]; P[P.length - 1].rods = [r, r + 1];
+    }); });
+    return { R: R, U: U, dec: 0, b0: new Array(R).fill(0), moves: st.moves, phases: P, b: st.b, top: top };
+  };
+  // 割り算(商除法):割られる数を置き、商を左に立てて、商×割る数を2桁ずつ引く
+  SR.div = function (A, B) {
+    var a = A.replace(/^0+(?=\d)/, ""), b = B.replace(/^0+(?=\d)/, ""), lb = b.length, bv = Number(b), y = b.split("").map(Number);
+    var R = Math.max(13, a.length + 4), U = R - 1, st = blank(R), P = [];
+    phase(st, P, a + " を置く", function () { a.split("").map(Number).forEach(function (d, k) { if (d) SR.addDigit(st, U - (a.length - 1 - k), d); }); });
+    var val = function () { var v = 0, s = ""; for (var r = 0; r <= U; r++) s += st.b[r]; return s; };
+    // 残りの数(商の桁より右だけを読む)
+    var remOf = function (k) { var s = ""; for (var r = U - (k + lb); r <= U; r++) s += st.b[r]; return Number(s); };
+    var K = a.length - lb; if (K < 0) K = -1; else if (Number(a.slice(0, lb)) < bv) K--;
+    var qs = "", started = false;
+    for (var k = Math.max(K, 0); k >= 0; k--) {
+      var rem = 0, s = ""; for (var r = U - (k + lb); r <= U - k; r++) s += st.b[r]; rem = Number(s);
+      var q = Math.min(9, Math.floor(rem / bv)), qr = U - (k + lb) - 1;
+      if (K < 0) break;
+      qs += q;
+      if (!q) { P.push({ title: "商 0(この位は立たない)", from: st.moves.length, to: st.moves.length, qr: qr }); continue; }
+      phase(st, P, "商 " + q + " を立てる", function () { SR.addDigit(st, qr, q); });
+      P[P.length - 1].qr = qr;
+      y.forEach(function (yj, j) { var p = q * yj, t = Math.floor(p / 10), o = p % 10, r = qr + 1 + j;
+        phase(st, P, q + "×" + yj + "=" + (p < 10 ? "0" + p : p) + " を引く", function () { if (t) SR.subDigit(st, r, t); if (o) SR.subDigit(st, r + 1, o); });
+        P[P.length - 1].rods = [r, r + 1]; P[P.length - 1].qr = qr; });
+    }
+    var rest = 0, s2 = ""; for (var r2 = U - lb + 1 - 1; r2 <= U; r2++) s2 += st.b[r2];
+    var q0 = qs.replace(/^0+(?=\d)/, "") || "0", rr = Number(a) - Number(q0) * bv;
+    return { R: R, U: U, dec: 0, b0: new Array(R).fill(0), moves: st.moves, phases: P, b: st.b, q: q0, rem: rr, qUnit: U - lb - 1 };
+  };
+})(SR);
+
+if (typeof module !== "undefined") module.exports = SR;
+
+</script>
+<script>
+(function () {
+"use strict";
+const VER = "r1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const FG = { thumb: "親指", idx: "人差し指", both: "親指＋人差し指" };
+
+/* ───── そろばんを描く(珠は動かす前と後で同じ要素を使い、位置だけを変えて動いて見せる) ───── */
+function Board(host, R, U, opt) {
+  opt = opt || {};
+  const el = document.createElement("div"); el.className = "sb"; host.innerHTML = ""; host.appendChild(el);
+  const self = { el, R, U, vals: new Array(R).fill(0), beads: [], showNum: opt.showNum !== false, dec: opt.dec || 0 };
+  function geo() {
+    const W = Math.min(host.clientWidth || 340, opt.maxW || 620), pad = 10, rw = (W - pad * 2) / R, bw = Math.min(rw * .86, 58), bh = Math.min(bw * .5, 24);
+    const gap = 6, upH = bh * 2 + gap * 2 + 4, loH = bh * 5 + gap * 2 + 6, top = pad, beamY = top + upH, H = pad * 2 + upH + 6 + loH + (self.showNum ? 18 : 0);
+    return { W, H, pad, rw, bw, bh, gap, upH, loH, top, beamY };
+  }
+  function layout() {
+    const g = geo(); self.g = g; el.style.width = g.W + "px"; el.style.height = g.H + "px";
+    let h = `<div class="in" style="left:${g.pad - 4}px;top:${g.pad - 4}px;width:${g.W - g.pad * 2 + 8}px;height:${g.upH + 6 + g.loH + 8}px"></div>`;
+    for (let r = 0; r < R; r++) { const cx = g.pad + g.rw * (r + .5); h += `<div class="rod" style="left:${cx - 1.5}px;top:${g.pad - 2}px;height:${g.upH + 6 + g.loH + 4}px"></div>`; }
+    h += `<div class="beam" style="left:${g.pad - 4}px;width:${g.W - g.pad * 2 + 8}px;top:${g.beamY}px"></div>`;
+    for (let r = 0; r < R; r++) if ((U - r) % 3 === 0) { const cx = g.pad + g.rw * (r + .5); h += `<div class="dot" style="left:${cx - 2.5}px;top:${g.beamY + .5}px"></div>`; }
+    el.innerHTML = h + '<div class="badge" id="bdg" style="opacity:0"></div>';
+    self.beads = [];
+    for (let r = 0; r < R; r++) { const cx = g.pad + g.rw * (r + .5), col = [];
+      for (let k = 0; k < 5; k++) { const d = document.createElement("div"); d.className = "bd"; d.style.left = (cx - g.bw / 2) + "px"; d.style.width = g.bw + "px"; d.style.height = g.bh + "px"; el.appendChild(d); col.push(d); }
+      self.beads.push(col); }
+    if (self.showNum) for (let r = 0; r < R; r++) { const n = document.createElement("div"); n.className = "rn" + (r === U ? " u" : ""); n.style.left = (g.pad + g.rw * r) + "px"; n.style.width = g.rw + "px"; n.style.top = (g.H - 20) + "px"; el.appendChild(n); }
+    self.nums = [...el.querySelectorAll(".rn")];
+    self.badge = el.querySelector(".badge");
+    set(self.vals, true);
+  }
+  // 珠の位置:五珠 k=0(入れると梁へ下がる)、一珠 k=1〜4(入れると梁へ上がる)
+  function yOf(r, k, v) { const g = self.g;
+    if (k === 0) return v >= 5 ? g.beamY - g.bh - 1 : g.top + 1;
+    const on = (v % 5) >= k, idxFromBeam = k - 1;
+    return on ? g.beamY + 7 + idxFromBeam * g.bh : g.beamY + 7 + (idxFromBeam + 1) * g.bh + g.gap * 2 + 2; }
+  function set(vals, instant) {
+    self.vals = vals.slice();
+    for (let r = 0; r < R; r++) for (let k = 0; k < 5; k++) { const d = self.beads[r][k]; if (instant) d.style.transition = "none"; d.style.top = yOf(r, k, vals[r]) + "px"; if (instant) { void d.offsetTop; d.style.transition = ""; } }
+    if (self.showNum) { let f = vals.findIndex(x => x); if (f < 0 || f > U) f = U; self.nums.forEach((n, r) => { n.textContent = r >= f && r <= U + self.dec ? vals[r] : ""; }); }
+  }
+  // 1手を見せる:動く珠に色、指の札
+  function mark(m) {
+    self.beads.forEach(col => col.forEach(d => d.classList.remove("hl", "thumb")));
+    if (!m) { self.badge.style.opacity = 0; return; }
+    const before = m.v.slice(); before[m.r] -= m.f * 5 + m.o; const vb = before[m.r], va = m.v[m.r], g = self.g;
+    const ids = [];
+    if (m.f) ids.push(0);
+    if (m.o) { const c0 = vb % 5, c1 = va % 5; for (let k = Math.min(c0, c1) + 1; k <= Math.max(c0, c1); k++) ids.push(k); }
+    ids.forEach(k => { const d = self.beads[m.r][k]; d.classList.add("hl"); if (k && m.o > 0) d.classList.add("thumb"); });
+    const cx = g.pad + g.rw * (m.r + .5), parts = [];
+    if (m.f) parts.push(`<i class="idx">人${m.f > 0 ? "↓" : "↑"}</i>`);
+    if (m.o) parts.push(`<i class="${m.o > 0 ? "thumb" : "idx"}">${m.o > 0 ? "親↑" : "人↓"}</i>`);
+    self.badge.innerHTML = parts.join("");
+    const bx = m.r === 0 ? cx + g.rw * .75 : m.r >= R - 2 ? cx - g.rw * .75 : cx + g.rw * .75;
+    self.badge.style.left = bx + "px"; self.badge.style.top = (g.beamY + (m.o && !m.f ? g.bh * 2 : m.f && !m.o ? -g.bh : 0)) + "px"; self.badge.style.opacity = 1;
+  }
+  self.set = set; self.mark = mark; self.layout = layout;
+  layout();
+  return self;
+}
+
+/* ───── 再生 ───── */
+const PL = { spec: null, i: 0, t: null, speed: 1 };
+function openPlayer(spec) {
+  stopPlay(); PL.spec = spec; PL.i = 0;
+  $("sh-ttl").textContent = spec.title;
+  $("sh-body").innerHTML = (spec.eq ? `<div class="eq" id="pl-eq">${spec.eq}</div>` : "") + `<div class="val" id="pl-val"></div><div id="pl-sb"></div>
+    <div class="cap" id="pl-cap"></div><div class="prog"><i id="pl-prog"></i></div>
+    <div class="ctl"><button data-pl="first" aria-label="最初へ">⏮</button><button data-pl="prev" aria-label="1手もどる">◀</button><button class="pp" data-pl="pp" id="pl-pp" aria-label="再生">▶</button><button data-pl="next" aria-label="1手すすむ">▶︎|</button></div>
+    <div class="spd"><button data-spd="0.5" aria-pressed="${PL.speed === .5}">ゆっくり</button><button data-spd="1" aria-pressed="${PL.speed === 1}">ふつう</button><button data-spd="2" aria-pressed="${PL.speed === 2}">はやい</button></div>
+    ${spec.phases && spec.phases.length > 1 ? `<div class="phs" id="pl-phs">${spec.phases.map((p, k) => `<button data-ph="${k}">${esc(p.title)}<small>${p.to - p.from ? p.to - p.from + "手" : ""}</small></button>`).join("")}</div>` : ""}
+    ${spec.after ? `<div class="card note" style="margin-top:.8rem">${spec.after}</div>` : ""}`;
+  $("sheet").hidden = false; document.body.style.overflow = "hidden";
+  PL.board = Board($("pl-sb"), spec.R, spec.U, { dec: spec.dec, maxW: 620 });
+  show(0); if (spec.auto !== false) setTimeout(() => togglePlay(true), 450);
+}
+function closePlayer() { stopPlay(); $("sheet").hidden = true; document.body.style.overflow = ""; }
+function boardAt(i) { const s = PL.spec; return i === 0 ? s.b0 : s.moves[i - 1].v; }
+function fmtVal(vals) { const s = PL.spec, U = s.U, dec = s.dec || 0; let ip = vals.slice(0, U + 1).join("").replace(/^0+(?=\d)/, ""), fp = vals.slice(U + 1, U + 1 + dec).join("");
+  return dec ? ip + "." + fp : ip; }
+function show(i) {
+  const s = PL.spec, n = s.moves.length; PL.i = Math.max(0, Math.min(n, i));
+  const vals = boardAt(PL.i); PL.board.set(vals); const m = PL.i ? s.moves[PL.i - 1] : null; PL.board.mark(m);
+  $("pl-val").innerHTML = (s.valFmt ? s.valFmt(vals, PL.i) : esc(fmtVal(vals)));
+  $("pl-prog").style.width = (n ? PL.i / n * 100 : 100) + "%";
+  const ph = s.phases ? s.phases.findIndex(p => PL.i > p.from && PL.i <= p.to) : -1;
+  let cap;
+  if (!m) cap = `<div class="t">${esc(s.start || "▶ で動きを見る")}<small>${n}手</small></div>`;
+  else cap = `<span class="fg ${m.fg}">${m.fg === "both" ? "親＋人" : m.fg === "thumb" ? "親" : "人"}</span><div class="t">${esc(m.note)}<small>${ph >= 0 ? esc(s.phases[ph].title) + "・" : ""}${FG[m.fg]}・${PL.i}/${n}手</small></div>`;
+  if (PL.i === n && n) cap = `<span class="fg" style="background:var(--ok)">✓</span><div class="t">${s.end ? s.end : "できあがり：" + esc(fmtVal(vals))}<small>${n}手</small></div>`;
+  $("pl-cap").innerHTML = cap;
+  if (s.eqHl) { const hl = s.eqHl(ph); document.querySelectorAll("#pl-eq b").forEach((b, k) => b.classList.toggle("on", hl.includes(k))); }
+  const P = $("pl-phs"); if (P) [...P.children].forEach((b, k) => { const p = s.phases[k]; b.classList.toggle("on", k === ph); b.classList.toggle("done", PL.i >= p.to && k !== ph); });
+}
+function stopPlay() { clearTimeout(PL.t); PL.t = null; const b = $("pl-pp"); if (b) { b.textContent = "▶"; b.setAttribute("aria-label", "再生"); } }
+function togglePlay(on) {
+  if (PL.t && on !== true) { stopPlay(); return; }
+  if (PL.i >= PL.spec.moves.length) show(0);
+  const b = $("pl-pp"); b.textContent = "❚❚"; b.setAttribute("aria-label", "止める");
+  const tick = () => { if (PL.i >= PL.spec.moves.length) { stopPlay(); return; }
+    const m = PL.spec.moves[PL.i], ph = PL.spec.phases && PL.spec.phases.some(p => p.from === PL.i && PL.i);
+    show(PL.i + 1); PL.t = setTimeout(tick, (ph ? 1300 : 950) / PL.speed); };
+  PL.t = setTimeout(tick, 200);
+}
+
+/* ───── 計算を見る ───── */
+const OPN = { "+": "+", "＋": "+", "-": "-", "−": "-", "ー": "-", "*": "×", "x": "×", "X": "×", "×": "×", "/": "÷", "÷": "÷" };
+function parse(q) {
+  q = String(q || "").replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[,\s，]/g, "");
+  if (!q) return { err: "" };
+  const toks = []; let num = "";
+  for (const c of q) { if (/[0-9.]/.test(c)) num += c; else if (OPN[c]) { if (!num) return { err: "数のあとに記号を書く" }; toks.push(num, OPN[c]); num = ""; } else return { err: "「" + c + "」は使えない(数と ＋ − × ÷ だけ)" }; }
+  if (!num) return { err: "最後は数で終える" }; toks.push(num);
+  if (toks.some((t, i) => i % 2 === 0 && (!/^\d+(\.\d+)?$/.test(t)))) return { err: "数の書き方がちがう" };
+  const ops = toks.filter((t, i) => i % 2);
+  if (toks.length === 1) return { kind: "put", s: toks[0] };
+  if (ops.every(o => o === "+" || o === "-")) {
+    const terms = [{ s: toks[0], op: "+" }]; for (let i = 1; i < toks.length; i += 2) terms.push({ s: toks[i + 1], op: toks[i] });
+    let acc = 0; const dec = Math.max(...terms.map(t => (t.s.split(".")[1] || "").length)), sc = 10 ** dec;
+    for (const t of terms) { acc += (t.op === "-" ? -1 : 1) * Math.round(Number(t.s) * sc); if (acc < 0) return { err: "途中で答えがマイナスになる計算は、この辞典では扱わない" }; }
+    if (terms.some(t => t.s.split(".")[0].replace(/^0+/, "").length > 9) || String(Math.round(acc / sc)).length > 10) return { err: "大きすぎる(10桁まで)" };
+    return { kind: "chain", terms };
+  }
+  if (toks.length !== 3) return { err: "× と ÷ は、2つの数の計算だけ" };
+  if (/\./.test(toks[0] + toks[2])) return { err: "× と ÷ は整数だけ(小数は「小数」の頁で定位の決まりを見る)" };
+  const A = toks[0].replace(/^0+(?=\d)/, ""), B = toks[2].replace(/^0+(?=\d)/, "");
+  if (ops[0] === "×") { if (A.length + B.length > 12) return { err: "大きすぎる(2つ合わせて12桁まで)" }; return { kind: "mul", A, B }; }
+  if (/^0+$/.test(B)) return { err: "0 では割れない" };
+  if (A.length > 10 || B.length > 4) return { err: "割られる数は10桁、割る数は4桁まで" };
+  return { kind: "div", A, B };
+}
+function specFor(p) {
+  if (p.kind === "put") { const c = SR.chain([{ s: p.s, op: "+" }]); return Object.assign(c, { title: p.s + " を置く", start: "▶ で置き方を見る", phases: c.phases }); }
+  if (p.kind === "chain") { const c = SR.chain(p.terms);
+    const title = p.terms.map((t, i) => (i ? (t.op === "-" ? " − " : " ＋ ") : "") + t.s).join("");
+    return Object.assign(c, { title, eq: p.terms.map((t, i) => `<b>${(i ? (t.op === "-" ? "−" : "＋") : "") + esc(t.s)}</b>`).join(""), eqHl: ph => ph >= 0 ? [ph] : [],
+      after: "大きい位から順に足す(引く)。<b>繰り上がり</b>は、その桁で払ってから左に1を入れる。<b>繰り下がり</b>は、左の1を払ってから、その桁に入れる。" }); }
+  if (p.kind === "mul") { const c = SR.mul(p.A, p.B), m = p.A.length, n = p.B.length;
+    const eq = p.A.split("").map(d => `<b>${d}</b>`).join("") + "<span>×</span>" + p.B.split("").map(d => `<b>${d}</b>`).join("");
+    return Object.assign(c, { title: p.A + " × " + p.B, eq, eqHl: ph => ph >= 0 && c.phases[ph].hl ? [c.phases[ph].hl[0], m + c.phases[ph].hl[1]] : [],
+      start: `両落とし：どちらの数も置かない。答えは ${m}+${n}=${m + n} 桁の位置(定位点から左へ ${m + n} 桁目)から、九九の答えを2桁ずつ足していく`,
+      end: "答え " + esc(String(BigInt(p.A) * BigInt(p.B))),
+      after: `<b>順番</b>：掛けられる数の頭の数から、掛ける数の頭から順に掛ける。九九の答えは必ず2桁(3×2なら「06」)として、1つずつ右にずらして足す。掛けられる数の次の数に移ったら、足し始める位置も1つ右へ。` }); }
+  if (p.kind === "div") { const c = SR.div(p.A, p.B), lb = p.B.length;
+    const head = Number(p.A.slice(0, lb)) >= Number(p.B);
+    return Object.assign(c, { title: p.A + " ÷ " + p.B, start: `商除法：${p.A} を置き、商を左に立てて、商×${p.B} を引いていく。割られる数の頭(${p.A.slice(0, lb)})が割る数(${p.B})より${head ? "大きいか等しいので、商は1つあけた左" : "小さいので、商はすぐ左"}に立てる`,
+      end: "商 " + esc(c.q) + (c.rem ? "　あまり " + c.rem : ""),
+      valFmt: (v, i) => { const ph = c.phases.filter(p => p.qr != null && p.from < i).pop();   // まだ商を立てていないうちは、置いた数だけ
+        if (!ph) return esc(v.join("").replace(/^0+(?=\d)/, ""));
+        const q = v.slice(0, ph.qr + 1).join("").replace(/^0+(?=\d)/, ""), r = v.slice(ph.qr + 1).join("").replace(/^0+(?=\d)/, ""); return `${esc(q)}<small>商</small>　${esc(r)}<small>残り</small>`; },
+      after: `<b>商の一の位</b>は、割られる数の一の位から (割る数の桁数＋1) 左の桁。<b>引く位置</b>：商のすぐ右の桁から、商×割る数の各桁を2桁ずつ(「08」のように)引く。` }); }
+}
+
+/* ───── 頁 ───── */
+const TILES = [
+  ["shikumi", "珠", "#6E665C", "しくみ・指"], ["oku", "置", "#8A5A2B", "置く・読む"], ["add", "＋", "#2F4F8A", "たし算の型"],
+  ["sub", "−", "#2F4F8A", "ひき算の型"], ["mul", "×", "#B5432F", "かけ算"], ["div", "÷", "#3D7A55", "わり算"],
+  ["dec", ".", "#9A6A1E", "小数"], ["anzan", "脳", "#7B4F9A", "暗算"], ["kotsu", "速", "#1F7A8C", "速くするこつ"]];
+const ST = { view: "home", q: "", scroll: {} };
+const KN = { direct: "そのまま", five: "5の合成", ten: "10の合成", both: "5と10" }, KNS = { direct: "そのまま", five: "5の分解", ten: "10の分解", both: "5と10" };
+const ex = list => `<div class="ex">${list.map(q => `<button data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div>`;
+const demo = (label, sub, q, fg) => `<div class="rule"><span class="fg ${fg}">${fg === "both" ? "親＋人" : fg === "thumb" ? "親" : "人"}</span><div class="t">${label}<small>${sub}</small></div><button class="play" data-q="${esc(q)}" aria-label="見る">▶</button></div>`;
+function head(id) { const t = TILES.find(x => x[0] === id); return `<div class="hd"><button class="back" data-home aria-label="もどる">‹</button><h1></h1></div><div class="pg"><h2 style="--c:${t[2]}"><span class="mk">${t[1]}</span>${t[3]}</h2>`; }
+function ktable(kind) {
+  const isAdd = kind === "add", K = isAdd ? KN : KNS;
+  let h = `<div class="ktab"><span class="h"></span>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<span class="h">${isAdd ? "+" : "−"}${n}</span>`).join("")}`;
+  for (let d = 0; d < 10; d++) { h += `<span class="h">${d}</span>`;
+    for (let n = 1; n < 10; n++) { const k = isAdd ? SR.kindAdd(d, n) : SR.kindSub(d, n), r = isAdd ? d + n : d - n;
+      h += `<button class="k-${k}" data-kata="${kind}:${d}:${n}" aria-label="${d}${isAdd ? "+" : "−"}${n}">${isAdd ? r : (r < 0 ? r + 10 : r)}</button>`; } }
+  return h + `</div><div class="leg">${Object.keys(K).map(k => `<span><i class="k-${k}"></i>${K[k]}</span>`).join("")}</div>`;
+}
+const PAGES = {
+  shikumi: () => head("shikumi") + `
+    <div class="card" style="padding:.6rem"><div class="mini" id="demo-sb"></div></div>
+    <p class="note">梁の上の1つが<b>五珠</b>(5)、下の4つが<b>一珠</b>(1つ1)。梁に寄せた珠だけを数える。梁の白い点が<b>定位点</b>(3桁ごと。一の位を決める目印)。</p>
+    <h3>指は2本(二指法)</h3>
+    <div class="rules">
+      ${demo("一珠を入れる", "親指で上げる。2つ以上はまとめて一度に", "3", "thumb")}
+      ${demo("一珠を払う", "人差し指で下げる", "4-3", "idx")}
+      ${demo("五珠を入れる", "人差し指で下げる", "5", "idx")}
+      ${demo("五珠を払う", "人差し指(爪の側)で上げる", "5-5", "idx")}
+      ${demo("6〜9を入れる", "親指と人差し指で挟むように、同時に", "7", "both")}
+      ${demo("6〜9を払う", "人差し指で一珠を下げてから、五珠を上げる(下→上)", "7-7", "idx")}
+    </div>
+    <h3>珠を動かす順番</h3>
+    <div class="rules">
+      ${demo("5の合成(3＋4)", "五珠を入れてから、多い分の一珠を払う", "3+4", "idx")}
+      ${demo("5の分解(6−3)", "5から引いた残りの一珠を入れてから、五珠を払う", "6-3", "thumb")}
+      ${demo("10の合成(7＋8)", "その桁で払ってから、左の桁に1を入れる", "7+8", "idx")}
+      ${demo("10の分解(12−4)", "左の桁の1を払ってから、その桁に入れる", "12-4", "idx")}
+    </div>
+    <p class="note">6〜9を払うのを親指と人差し指で同時にする、5の分解で「入れながら払う」のは慣れてからの速いやり方。まずは上の順番で。</p></div>`,
+  oku: () => head("oku") + `
+    <p class="lead">大きい位から順に置く。読むときも、定位点で一の位を決めてから左へ。</p>
+    <div class="steps" style="--c:#8A5A2B"><li>一の位を決める(右から2つ目の定位点など)</li><li>大きい位から、1桁ずつ入れる</li><li>0の桁は飛ばす(桁を数えまちがえない)</li></div>
+    ${ex(["5128", "309", "47000", "123456789"])}
+    <h3>3桁ずつ読む</h3><p>定位点は3桁ごと。点のすぐ右が千・百万の区切り。「定位点の左は千」と覚えると、大きい数も一目で読める。</p></div>`,
+  add: () => head("add") + `<p class="lead">今の珠(左の数)に、足す数(上)。マスを押すと動きが出る。</p>${ktable("add")}
+    <div class="rules">
+      <div class="rule"><span class="fg" style="background:#B8AE9E">直</span><div class="t">そのまま<small>入れる珠が空いている</small></div></div>
+      <div class="rule"><span class="fg" style="background:var(--wave)">5</span><div class="t">5の合成<small>五珠を入れて、多い分(5−足す数)を払う</small></div></div>
+      <div class="rule"><span class="fg" style="background:var(--ok)">10</span><div class="t">10の合成<small>(10−足す数)を払って、左に1を入れる</small></div></div>
+      <div class="rule"><span class="fg" style="background:var(--shu)">5+10</span><div class="t">5と10<small>払うときに5の分解がいる(例 5＋6：1を入れて五珠を払い、左に1)</small></div></div></div></div>`,
+  sub: () => head("sub") + `<p class="lead">今の珠(左の数)から、引く数(上)。左の桁は1あるとして、繰り下がりも見せる。</p>${ktable("sub")}
+    <div class="rules">
+      <div class="rule"><span class="fg" style="background:#B8AE9E">直</span><div class="t">そのまま<small>払う珠がある</small></div></div>
+      <div class="rule"><span class="fg" style="background:var(--wave)">5</span><div class="t">5の分解<small>(5−引く数)を入れて、五珠を払う</small></div></div>
+      <div class="rule"><span class="fg" style="background:var(--ok)">10</span><div class="t">10の分解<small>左の1を払って、(10−引く数)を入れる</small></div></div>
+      <div class="rule"><span class="fg" style="background:var(--shu)">5+10</span><div class="t">5と10<small>入れるときに5の合成がいる(例 13−6：左の1を払い、五珠を入れて1を払う)</small></div></div></div></div>`,
+  mul: () => head("mul") + `
+    <p class="lead"><b>両落とし</b>：掛けられる数も掛ける数も置かず、九九の答えだけを足していく。暗算と同じ動きなので、暗算につながる。</p>
+    <div class="steps" style="--c:#B5432F"><li>答えの位置を決める：定位点(一の位)から左へ、<b>(掛けられる数の桁数＋掛ける数の桁数)</b>桁目から置き始める</li><li>掛けられる数の頭 × 掛ける数の頭 から。九九の答えは<b>必ず2桁</b>(3×2＝「06」)</li><li>掛ける数の次の数に進むたび、置く位置を<b>1つ右</b>へ</li><li>掛けられる数の次の数に移ったら、置き始めも<b>1つ右</b>へ</li></div>
+    ${ex(["24×3", "347×26", "58×74", "9×999", "1234×56"])}
+    <h3>ほかの置き方</h3><p class="note">掛けられる数だけ置く<b>片落とし</b>、両方置く<b>両置き</b>もある。答えの位置の決め方は同じ。速さと暗算へのつながりでは両落としがいちばん。</p></div>`,
+  div: () => head("div") + `
+    <p class="lead"><b>商除法</b>：割られる数を置き、商を左に立てて、商×割る数を引いていく。</p>
+    <div class="steps" style="--c:#3D7A55"><li>割られる数を置く</li><li>頭どうしを比べる：割られる数の頭のほうが<b>大きいか等しい</b>→商は<b>1つあけて左</b>。<b>小さい</b>→商は<b>すぐ左</b></li><li>商のすぐ右から、商×割る数の各桁を2桁ずつ(「08」)引く</li><li>残りで次の商を立てる。引けなければ商を1つ減らす(<b>修正</b>)、引いたあとも割る数以上残れば1つ増やす</li></div>
+    ${ex(["8÷2", "84÷4", "756÷3", "1554÷42", "1000÷7"])}
+    <h3>商の一の位</h3><p>割られる数の一の位から、<b>(割る数の桁数＋1)</b> 左の桁が商の一の位。あまりは割られる数の場所に残る。</p></div>`,
+  dec: () => head("dec") + `
+    <p class="lead">小数点は定位点に合わせる。そろばんの上では、小数も整数と同じ動き。</p>
+    <h3>足し算・引き算</h3><p>小数点の位置(一の位)をそろえて、そのまま計算する。</p>${ex(["12.5+3.75", "4.1+2.7", "10-0.35", "3.2-0.2"])}
+    <h3>掛け算</h3><p>小数点を無視して整数として計算し、<b>小数点以下の桁数の合計</b>だけ右から数えて小数点を打つ(2.4×0.35 → 24×35＝840 → 3桁 → 0.840)。</p>
+    <h3>割り算</h3><p>割る数が整数になるように、両方の小数点を同じだけ右へずらしてから割る(1.92÷0.4 → 19.2÷4)。商の小数点は、割られる数の小数点の位置から決める。</p></div>`,
+  anzan: () => head("anzan") + `
+    <p class="lead"><b>珠算式暗算</b>：頭の中にそろばんを思い浮かべ、珠を動かして計算する。数字ではなく<b>珠の絵</b>で計算するので速い。</p>
+    <div class="steps" style="--c:#7B4F9A"><li><b>珠の絵を焼き付ける</b>：そろばんに数を置いて見る → 目を閉じて同じ絵を思い出す。1桁 → 2桁 → 3桁</li><li><b>指を動かしながら</b>：机の上や空中で、実物と同じ指使いで弾く。指の動きが絵を動かす</li><li><b>1桁の見取暗算</b>：1桁の数を3〜5口、頭の珠で足す</li><li><b>桁を増やす</b>：2桁 → 3桁。口数も増やす。引き算を混ぜる</li><li><b>かけ暗算・わり暗算</b>：両落としの動きをそのまま頭の中で(2桁×1桁から)</li><li><b>フラッシュ</b>：数字が見えたらすぐ珠を動かし、数字を覚えておかない</li></div>
+    <h3>こつ</h3><p>思い浮かべる珠は、自分のそろばんと<b>同じ色・同じ形</b>に。数字で覚え直さず、いつも「今の珠の形」だけを持つ。うまく見えないときは、実物で同じ計算を弾いてから、すぐ目を閉じてなぞる。</p>
+    <p class="note">型(＋・−の表)が一瞬で出るほど、頭の珠も速く動く。暗算は最後に回さず、型を覚えた日から1桁で始める。</p></div>`,
+  kotsu: () => head("kotsu") + `
+    <div class="steps" style="--c:#1F7A8C"><li><b>手数を減らす</b>：2つ以上の一珠はまとめて一度に。6〜9は挟んで同時に入れる</li><li><b>指をそろばんから離さない</b>：次の桁へは滑らせるように移る。手首は浮かせない</li><li><b>型を反射にする</b>：表の90＋90通りを、考えずに指が動くまで。遅い型(赤・緑)から</li><li><b>目は問題、手はそろばん</b>：珠を見て確かめない。数字を読みながら弾く</li><li><b>左手で鉛筆</b>：問題を指す・答えを書くのは左手。右手はそろばんに置いたまま</li><li><b>慣れてから</b>：6〜9を同時に払う、5の分解を「入れながら払う」で、さらに1手ずつ減らす</li></div></div>`
+};
+function render() {
+  const a = $("app");
+  if (ST.view === "home") {
+    a.innerHTML = `<div class="hd"><h1>そろばん</h1><span class="ver">${VER}</span></div>
+      <div class="ask"><input id="q" inputmode="text" autocomplete="off" placeholder="347×26" value="${esc(ST.q)}" aria-label="計算"><button class="go" data-go>見る</button></div>
+      <div class="ops">${["＋", "−", "×", "÷"].map(o => `<button data-op="${o}">${o}</button>`).join("")}<button data-op="⌫" aria-label="1字消す">⌫</button></div>
+      <div class="err" id="q-err"></div>
+      <div class="tiles">${TILES.map(t => `<button class="tile" data-page="${t[0]}"><span class="mk" style="--c:${t[2]}">${t[1]}</span><span>${t[3]}</span></button>`).join("")}</div>`;
+  } else a.innerHTML = PAGES[ST.view]();
+  if (ST.view === "shikumi") { const b = Board($("demo-sb"), 5, 4, { showNum: true, maxW: 340 }); b.set([0, 0, 0, 5, 7], true); }
+  window.scrollTo(0, ST.scroll[ST.view] || 0);
+}
+function go(view) { ST.scroll[ST.view] = window.scrollY; ST.view = view; history.pushState({ v: view }, "", view === "home" ? location.pathname : "#" + view); render(); }
+window.addEventListener("popstate", () => { if (!$("sheet").hidden) { closePlayer(); return; } ST.scroll[ST.view] = window.scrollY; ST.view = (location.hash || "#home").slice(1); if (!PAGES[ST.view]) ST.view = "home"; render(); });
+function runQ(q, fromHome) {
+  const p = parse(q); if (p.err !== undefined) { if (fromHome) $("q-err").textContent = p.err; return; }
+  if (fromHome) $("q-err").textContent = "";
+  try { const sp = specFor(p); history.pushState({ v: ST.view, sheet: 1 }, "", location.href); openPlayer(sp); } catch (e) { if (fromHome) $("q-err").textContent = "そろばんに入りきらない"; }
+}
+function kata(kind, d, n) {
+  const isAdd = kind === "add", st = { b: [isAdd ? 0 : 1, d], moves: [] }, b0 = st.b.slice();
+  const k = isAdd ? SR.addDigit(st, 1, n) : SR.subDigit(st, 1, n);
+  const spec = { R: 2, U: 1, dec: 0, b0, moves: st.moves, phases: null, title: d + (isAdd ? " ＋ " : " − ") + n,
+    start: (isAdd ? KN : KNS)[k] + "：" + st.moves.length + "手。▶ で動きを見る", end: "できあがり：" + st.b.join("").replace(/^0(?=\d)/, "") };
+  history.pushState({ v: ST.view, sheet: 1 }, "", location.href); openPlayer(spec);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.page) { go(d.page); return; }
+  if (b.hasAttribute("data-home")) { history.back(); return; }
+  if (b.hasAttribute("data-go")) { ST.q = $("q").value; runQ(ST.q, true); return; }
+  if (d.op) { const i = $("q"); if (d.op === "⌫") i.value = i.value.slice(0, -1); else i.value += d.op; ST.q = i.value; return; }
+  if (d.q) { runQ(d.q, false); return; }
+  if (d.kata) { const [k, x, y] = d.kata.split(":"); kata(k, +x, +y); return; }
+  if (b.hasAttribute("data-close")) { history.back(); return; }
+  if (d.pl) { if (d.pl === "pp") togglePlay(); else { stopPlay(); show(d.pl === "first" ? 0 : d.pl === "prev" ? PL.i - 1 : PL.i + 1); } return; }
+  if (d.spd) { PL.speed = +d.spd; document.querySelectorAll("[data-spd]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); return; }
+  if (d.ph) { stopPlay(); show(PL.spec.phases[+d.ph].from); setTimeout(() => togglePlay(true), 50); return; }
+});
+document.addEventListener("keydown", e => {
+  if (e.target && e.target.id === "q" && e.key === "Enter") { ST.q = e.target.value; runQ(ST.q, true); return; }
+  if ($("sheet").hidden) return;
+  if (e.key === "ArrowRight") { stopPlay(); show(PL.i + 1); } else if (e.key === "ArrowLeft") { stopPlay(); show(PL.i - 1); } else if (e.key === " ") { e.preventDefault(); togglePlay(); } else if (e.key === "Escape") history.back();
+});
+document.addEventListener("input", e => { if (e.target.id === "q") ST.q = e.target.value; });
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (!$("sheet").hidden && PL.board) { PL.board.layout(); show(PL.i); } }, 150); });
+ST.view = (location.hash || "#home").slice(1); if (!PAGES[ST.view]) ST.view = "home";
+history.replaceState({ v: ST.view }, "", location.href);
+render();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
