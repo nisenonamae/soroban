@@ -75,6 +75,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sb .badge i.thumb{background:var(--thumb)}.sb .badge i.idx{background:var(--idx)}
 .sb .col{position:absolute;border-radius:6px;background:rgba(181,67,47,.10)}
 .mini{display:flex;justify-content:center}
+.sec{font-size:1rem;margin:1.4rem .1rem .5rem;color:var(--sub);letter-spacing:.12em}
+.road{display:flex;flex-direction:column}.rg{font-size:.78rem;font-weight:800;color:var(--sub);letter-spacing:.15em;margin:.7rem 0 .25rem 3.6rem}
+.rn2{position:relative;display:flex;align-items:center;gap:.75rem;border:0;background:none;text-align:left;padding:.3rem 0}
+.rline{position:absolute;left:1.55rem;top:0;bottom:0;width:3px;background:var(--rule);z-index:0}.rline.first{top:50%}.rline.last{bottom:50%}
+.rmk{position:relative;z-index:1;width:3.4rem;height:3.4rem;border-radius:15px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:1.25rem;flex:none;box-shadow:0 0 0 4px var(--paper)}
+.rt{flex:1;min-width:0;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:.45rem .75rem}.rt b{display:block;font-size:1rem}.rt small{display:block;font-size:.76rem;color:var(--sub);line-height:1.35}
+.rno{font-size:.72rem;color:#B8AE9E;font-weight:800;width:1.2rem;text-align:right}
+.can{display:inline-block;background:#E1EEE5;color:var(--ok);font-weight:800;border-radius:999px;padding:.2rem .8rem;font-size:.9rem;margin-bottom:.2rem}
+.why{counter-reset:w;list-style:none;padding:0;margin:.3rem 0}.why li{counter-increment:w;position:relative;padding:.45rem .2rem .45rem 2.3rem;border-bottom:1px dotted var(--rule)}.why li::before{content:counter(w);position:absolute;left:0;top:.5rem;width:1.65rem;height:1.65rem;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:.8rem;font-weight:800}
+.film{display:flex;flex-wrap:wrap;gap:8px;margin:.8rem 0}.fr{background:#fff;border:1px solid var(--rule);border-radius:12px;padding:6px;width:calc(50% - 4px);display:flex;flex-direction:column;align-items:center;gap:4px}.ft{font-size:.76rem;font-weight:700;display:flex;align-items:center;gap:.35rem;text-align:left;line-height:1.3}.ft .fg{min-width:1.7rem;height:1.7rem;font-size:.7rem;padding:0 .3rem}
+.refb{display:block;width:100%;text-align:left;border:1px solid var(--rule);background:#fff;border-radius:12px;padding:.55rem .8rem;font-weight:700;margin:.6rem 0}
+.lnav{display:flex;justify-content:space-between;gap:.5rem;margin:1.2rem 0}.lnav button{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:.45rem 1rem;font-weight:800}.lnav .nx{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .law{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:.7rem;margin:.4rem 0 .8rem}
 .pick{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:var(--sub)}.pick b{min-width:2.2rem;text-align:center;font-size:1.4rem;color:var(--ink);font-variant-numeric:tabular-nums}.pick button{width:2rem;height:2rem;border-radius:50%;border:1px solid var(--rule);background:var(--paper);font-weight:800}.pick span{margin-left:.3rem}
 .flow{display:flex;flex-direction:column;gap:.35rem;margin:.6rem 0}.fq{display:flex;align-items:center;gap:.6rem;border-radius:12px;padding:.45rem .6rem;background:var(--paper)}.fq b{display:block;font-size:.92rem}.fq small{display:block;font-size:.78rem;color:var(--sub);font-variant-numeric:tabular-nums}.fq>div{flex:1}
@@ -242,7 +254,7 @@ if (typeof module !== "undefined") module.exports = SR;
 <script>
 (function () {
 "use strict";
-const VER = "r3";
+const VER = "r4";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const FG = { thumb: "親指", idx: "人差し指", both: "親指＋人差し指" };
@@ -445,6 +457,119 @@ function lawHtml(kind, d, n) {
     <div class="flow">${q.map((x, i) => `<div class="fq${x.ok ? " yes" : " no"}"><span class="fn">${i + 1}</span><div><b>${x.t}</b><small>${x.why}</small></div><span class="fa">${x.ok ? (x.sub === false ? "△" : "○") : "×"}</span></div>`).join("")}</div>
     <div class="fres k-${res}"><b>${K[res]}</b><button class="play" data-kata="${kind}:${d}:${n}" aria-label="見る">▶</button></div></div>`;
 }
+
+/* ───── ロードマップ:なぜそうなるかを、身につける順に ───── */
+const LESSONS = [
+  { g: "基礎", id: 1, mk: "珠", c: "#6E665C", t: "珠のしくみ", can: "1本の桁で0〜9を表せる",
+    why: ["1本の桁には、梁の上に<b>五珠</b>が1つ(5)、下に<b>一珠</b>が4つ(1ずつ)。梁に寄せた珠だけを数える",
+      "一珠が4つしかないのは、5になったら五珠1つにまとめるから。4＋5＝9まで、1本で表せる",
+      "9を超えたら、左の桁(1つ上の位)に1つ。そろばんの1本は、筆算の1桁と同じ"],
+    film: "pat", must: ["0〜9の形(見た瞬間に分かるまで)"] },
+  { g: "基礎", id: 2, mk: "指", c: "#6E665C", t: "指は2本", can: "どの珠も、決まった指で弾ける",
+    why: ["入れる(一珠を上げる)のは<b>親指</b>、払う(下げる)のは<b>人差し指</b>。向きで指を分けると、持ち替えずに続けて弾ける",
+      "五珠は入れるのも払うのも<b>人差し指</b>。上の段には人差し指が届きやすい",
+      "6〜9を入れるときは五珠と一珠を<b>挟んで一度に</b>。払うときは一珠→五珠の順(慣れたら同時に)"],
+    demos: ["3", "4-3", "5", "5-5", "7", "7-7"], must: ["指の決まり6つ"], ref: "shikumi" },
+  { g: "基礎", id: 3, mk: "置", c: "#8A5A2B", t: "置く・読む", can: "何桁の数でも、置けて読める",
+    why: ["1本＝1桁。右へ行くほど小さい位", "<b>定位点</b>は3桁ごと。一の位を決めれば、左へ十・百・千…と決まる",
+      "大きい位から置く。読む順・言う順と同じなので、桁を数えまちがえない"],
+    demos: ["5128", "309", "47000"], must: ["定位点は3桁ごと", "大きい位から"] },
+  { g: "たし算・ひき算", id: 4, mk: "直", c: "#8C8270", t: "そのまま", can: "珠が空いていれば、そのまま入れる・払う",
+    why: ["入れる珠が空いていれば、そのまま入れる。払う珠があれば、そのまま払う", "1桁どうしの90通りのうち、35通りはこれだけで済む"],
+    film: ["add", 1, 3], demos: ["2+2", "5+3", "8-6"], must: ["空いているか・あるかを見るだけ"] },
+  { g: "たし算・ひき算", id: 5, mk: "5", c: "#2F4F8A", t: "5の合成", can: "一珠が足りないときも足せる",
+    why: ["3＋4：一珠はあと1つしか入らない(4つ入れたい)", "そこで<b>5を入れる</b>。でも足したいのは4なので、<b>1多い</b>",
+      "多い分の1を払う。つまり <b>＋4 ＝ ＋5 − 1</b>", "5になる組(1と4・2と3)＝<b>5の補数</b>を知っていれば、払う数がすぐ出る"],
+    film: ["add", 3, 4], demos: ["3+4", "4+2", "2+3"], must: ["5の補数：1と4、2と3", "＋n ＝「5入れて (5−n) 払う」"], ref: "add" },
+  { g: "たし算・ひき算", id: 6, mk: "5", c: "#2F4F8A", t: "5の分解", can: "一珠が足りないときも引ける",
+    why: ["6−3：一珠は1つしかない(3つ払いたい)", "そこで<b>5を払う</b>。でも引きたいのは3なので、<b>2引きすぎ</b>",
+      "引きすぎた2を入れる。つまり <b>−3 ＝ −5 ＋ 2</b>", "順番は「入れてから五珠を払う」(慣れたら同時に)"],
+    film: ["sub", 6, 3], demos: ["6-3", "5-1", "7-4"], must: ["−n ＝「(5−n) 入れて 5払う」"], ref: "sub" },
+  { g: "たし算・ひき算", id: 7, mk: "10", c: "#3D7A55", t: "10の合成", can: "1本からあふれる足し算ができる(繰り上がり)",
+    why: ["1本で表せるのは9まで。7＋8＝15 は1本に入らない", "10は<b>左の桁の1つ</b>。だから左に1を入れる(＝10を足す)",
+      "でも足したいのは8なので、2多い。多い分の2をこの桁から払う。<b>＋8 ＝ −2 ＋ 10</b>",
+      "10になる組(1と9・2と8・3と7・4と6・5と5)＝<b>10の補数</b>",
+      "順番は「この桁で払ってから、左に入れる」。この桁を済ませてから左へ行くので、指が行ったり来たりしない"],
+    film: ["add", 7, 8], demos: ["7+8", "9+1", "6+5"], must: ["10の補数5組", "＋n ＝「(10−n) 払って 左に1」"], ref: "add" },
+  { g: "たし算・ひき算", id: 8, mk: "10", c: "#3D7A55", t: "10の分解", can: "この桁で足りない引き算ができる(繰り下がり)",
+    why: ["12−4：一の位は2しかない(4引きたい)", "<b>左の1(＝10)を払う</b>。でも引きたいのは4なので、6引きすぎ",
+      "引きすぎた6をこの桁に入れる。<b>−4 ＝ −10 ＋ 6</b>", "順番は「左を払ってから入れる」。先に10を借りて、余りを返す"],
+    film: ["sub", 2, 4], demos: ["12-4", "10-1", "15-9"], must: ["−n ＝「左の1払って (10−n) 入れる」"], ref: "sub" },
+  { g: "たし算・ひき算", id: 9, mk: "5+", c: "#B5432F", t: "5と10", can: "1桁の型が全部そろう",
+    why: ["5＋6：10の合成なので「4を払って左に1」。でも一珠が0で、4を払えない",
+      "4を払うのに<b>5の分解</b>を使う(1入れて5払う)。そのあと左に1。<b>10の合成の中に5の分解</b>が入る",
+      "13−6 も同じ：10の分解で「左の1を払って4を入れる」が、一珠が3つあって4つは入らない → <b>5の合成</b>(5入れて1払う)で入れる",
+      "足し算・引き算それぞれ10通り。ここまでで、1桁の型90＋90通りが全部できる"],
+    film: ["add", 5, 6], demos: ["5+6", "6+7", "13-6", "14-8"], must: ["言い方17個ずつ(表)"], ref: "add" },
+  { g: "たし算・ひき算", id: 10, mk: "多", c: "#2F4F8A", t: "何桁でも", can: "何桁の足し算・引き算もできる",
+    why: ["大きい位から1桁ずつ、ここまでの型をあてはめるだけ。新しいことはない",
+      "繰り上がった左の桁も9なら、そこでも「＋1」の10の合成。9が続くかぎり、くり返す(999＋1)",
+      "繰り下がりが続く(1000−1)ときも同じ。左の桁で「−1」をくり返す"],
+    demos: ["38+27", "999+1", "1000-1", "4826+3975"], must: ["大きい位から1桁ずつ"] },
+  { g: "かけ算", id: 11, mk: "×", c: "#B5432F", t: "両落とし", can: "何桁×何桁も、九九と足し算だけでできる",
+    why: ["347×26 は、(300＋40＋7)×(20＋6)。<b>九九6つ</b>の答えを足したもの(分配法則)",
+      "だから、そろばんには<b>答えだけ</b>を置けばいい。掛ける数も掛けられる数も置かない(両落とし)",
+      "九九の答えは最大81で2桁。<b>必ず2桁で置く</b>(3×2＝「06」)と、十の位と一の位の場所が決まる",
+      "百(3桁目)×十(2桁目)＝千(4桁目)。位どうしを掛けると、位の番号は<b>足し算</b>。だから置き始めは「桁数の和」桁目、次の数ごとに1つ右"],
+    demos: ["24×3", "58×74", "347×26"], must: ["九九", "置き始め＝桁数の和", "2桁で置く・1つずつ右"], ref: "mul" },
+  { g: "わり算", id: 12, mk: "÷", c: "#3D7A55", t: "商除法", can: "割り算が、九九と引き算だけでできる",
+    why: ["割り算は「何回引けるか」。84÷4 は、84から4を何回引けるか",
+      "大きい位からまとめて引く。80から4は20回引ける → 商の十の位に2を立て、<b>商×割る数</b>(2×4＝8)を十の位からまとめて引く",
+      "商×割る数(2桁)は、十の位を<b>商のすぐ右</b>に置いて引く。かけ算と同じで、九九の答えは2桁だから",
+      "だから商の位置は「割られる数の頭が割る数以上なら1つあけて左、小さければすぐ左」になる"],
+    demos: ["84÷4", "756÷3", "1554÷42"], must: ["九九", "商の位置2通り", "引く位置：商のすぐ右から2桁ずつ"], ref: "div" },
+  { g: "わり算", id: 13, mk: "修", c: "#3D7A55", t: "仮の商と修正", can: "2桁以上で割るときに、商を立てまちがえない",
+    why: ["2桁以上で割るとき、商は<b>頭どうし</b>で見当をつける(仮の商)。1554÷42 なら 15÷4 → 3",
+      "引けなければ大きすぎ → <b>1減らす</b>。引いても割る数以上残れば小さすぎ → <b>1増やす</b>",
+      "割る数の2桁目が5以上(47など)のときは、頭を1大きくして(5で)見当をつけると、修正が減る"],
+    demos: ["1554÷42", "2491÷53", "1000÷7"], must: ["修正2通り", "2桁目が5以上なら頭を1大きく"], note: "この辞典の再生は、正しい商をすぐ立てる。" },
+  { g: "小数", id: 14, mk: ".", c: "#9A6A1E", t: "小数", can: "小数も整数と同じ動きで計算できる",
+    why: ["そろばんに小数点はない。<b>定位点で一の位</b>を決めれば、その右が小数",
+      "足す・引くは、一の位をそろえれば整数と同じ", "掛け算は 2.4×0.35＝(24×35)÷1000。整数で計算して、<b>小数点以下の桁数の和</b>だけ右から数える",
+      "割り算は、両方を同じ数倍しても答えが同じ。だから<b>割る数を整数</b>にしてから割る"],
+    demos: ["12.5+3.75", "4.1+2.7", "10-0.35"], must: ["小数点のそろえ方3つ"], ref: "dec" },
+  { g: "暗算", id: 15, mk: "脳", c: "#7B4F9A", t: "珠の絵で考える", can: "暗算が、そろばんと同じ型で速くなる",
+    why: ["数字で暗算すると、繰り上がりや途中の数を覚えておく分だけ頭が混む",
+      "珠なら、繰り上がりも型で動くだけ。覚えておくのは<b>今の珠の形</b>だけ",
+      "だから0〜9の形と型が一瞬で出れば、頭の中でも同じ速さで動く。暗算は<b>①頭に置く→②動かす→③形で読む</b>"],
+    film: "pat", must: ["0〜9の形を、目を閉じて出せる"], ref: "anzan" },
+  { g: "暗算", id: 16, mk: "眼", c: "#7B4F9A", t: "頭で動かす", can: "そろばんなしで、そろばんと同じ計算ができる",
+    why: ["<b>見る→うすく→見ない</b>：手がかりを少しずつ外すと、頭の中の絵が早くできる(再生の下で切り替え)",
+      "見ないでなぞるときも<b>指を動かす</b>。指の動きが、絵を動かす手がかりになる",
+      "思い浮かべるのは<b>使う桁だけ</b>。1桁→2桁→3桁と増やす",
+      "答えは数えずに<b>形で読む</b>"],
+    blind: ["4+3", "7+5", "12-4", "38+27", "45×3"], must: ["見る→うすく→見ない", "指も動かす"], ref: "anzan" }
+];
+const LS = id => LESSONS.find(x => x.id === id);
+function roadHtml() {
+  let h = "", g = "";
+  LESSONS.forEach((L, i) => { if (L.g !== g) { g = L.g; h += `<div class="rg">${g}</div>`; }
+    h += `<button class="rn2" data-lesson="${L.id}"><span class="rline${i ? "" : " first"}${i === LESSONS.length - 1 ? " last" : ""}"></span><span class="rmk" style="--c:${L.c}">${L.mk}</span><span class="rt"><b>${L.t}</b><small>${L.can}</small></span><span class="rno">${L.id}</span></button>`; });
+  return `<div class="road">${h}</div>`;
+}
+function lessonHtml(id) {
+  const L = LS(id), prev = LS(id - 1), next = LS(id + 1);
+  return `<div class="hd"><button class="back" data-home aria-label="もどる">‹</button><h1></h1><span class="ver">${id} / ${LESSONS.length}</span></div><div class="pg">
+    <h2 style="--c:${L.c}"><span class="mk">${L.mk}</span>${L.t}</h2>
+    <div class="can">${L.can}</div>
+    <h3>なぜ</h3><ol class="why">${L.why.map(w => `<li>${w}</li>`).join("")}</ol>
+    ${L.film ? `<div class="film" id="film"></div>` : ""}
+    ${L.demos ? `<h3>動きを見る</h3>${ex(L.demos)}` : ""}${L.blind ? `<h3>見ないでなぞる</h3>${exv(L.blind)}` : ""}
+    ${L.note ? `<p class="note">${L.note}</p>` : ""}
+    <div class="must"><div class="mh">覚えること</div><ul>${L.must.map(x => `<li>${x}</li>`).join("")}</ul></div>
+    ${L.ref ? `<button class="refb" data-page="${L.ref}">くわしく：${TILES.find(t => t[0] === L.ref)[3]} ›</button>` : ""}
+    <div class="lnav">${prev ? `<button data-lesson="${prev.id}">‹ ${prev.t}</button>` : "<span></span>"}${next ? `<button class="nx" data-lesson="${next.id}">${next.t} ›</button>` : ""}</div></div>`;
+}
+// コマ送り:1手ごとの珠を小さく並べる
+function drawFilm(L) {
+  const box = $("film"); if (!box) return;
+  if (L.film === "pat") { box.className = "pat"; for (let v = 0; v < 10; v++) { const c = document.createElement("div"); c.className = "pc"; box.appendChild(c); const h = document.createElement("div"); h.style.width = "100%"; c.appendChild(h); Board(h, 1, 0, { showNum: false, maxW: 70 }).set([v], true); const t = document.createElement("b"); t.textContent = v; c.appendChild(t); } return; }
+  const [kind, d, n] = L.film, A = kind === "add", st = { b: [A ? 0 : 1, d], moves: [] }; if (A) SR.addDigit(st, 1, n); else SR.subDigit(st, 1, n);
+  const frames = [{ v: [A ? 0 : 1, d], t: (A ? "" : "") + d + (A ? " ＋ " : " − ") + n }].concat(st.moves.map(m => ({ v: m.v, m, t: m.note.replace(/\(.*?\)/g, "") })));
+  frames.forEach((f, i) => { const c = document.createElement("div"); c.className = "fr"; box.appendChild(c); const h = document.createElement("div"); c.appendChild(h);
+    const bd = Board(h, 2, 1, { showNum: true, maxW: 120 }); bd.set(f.v, true); if (f.m) bd.mark(f.m);
+    const t = document.createElement("div"); t.className = "ft"; t.innerHTML = (i ? `<span class="fg ${f.m.fg}">${f.m.fg === "both" ? "親＋人" : f.m.fg === "thumb" ? "親" : "人"}</span>` : "") + esc(f.t); c.appendChild(t); });
+}
 const LAW = { add: { d: 3, n: 4 }, sub: { d: 6, n: 3 } }; window.SRlaw = lawHtml;
 function head(id) { const t = TILES.find(x => x[0] === id); return `<div class="hd"><button class="back" data-home aria-label="もどる">‹</button><h1></h1></div><div class="pg"><h2 style="--c:${t[2]}"><span class="mk">${t[1]}</span>${t[3]}</h2>`; }
 function ktable(kind) {
@@ -536,14 +661,18 @@ function render() {
       <div class="ask"><input id="q" inputmode="text" autocomplete="off" placeholder="347×26" value="${esc(ST.q)}" aria-label="計算"><button class="go" data-go>見る</button></div>
       <div class="ops">${["＋", "−", "×", "÷"].map(o => `<button data-op="${o}">${o}</button>`).join("")}<button data-op="⌫" aria-label="1字消す">⌫</button></div>
       <div class="err" id="q-err"></div>
-      <div class="tiles">${TILES.map(t => `<button class="tile" data-page="${t[0]}"><span class="mk" style="--c:${t[2]}">${t[1]}</span><span>${t[3]}</span></button>`).join("")}</div>`;
-  } else a.innerHTML = PAGES[ST.view]();
+      <h3 class="sec">ロードマップ</h3>${roadHtml()}
+      <h3 class="sec">辞典</h3><div class="tiles">${TILES.map(t => `<button class="tile" data-page="${t[0]}"><span class="mk" style="--c:${t[2]}">${t[1]}</span><span>${t[3]}</span></button>`).join("")}</div>`;
+  } else if (/^L\d+$/.test(ST.view)) a.innerHTML = lessonHtml(+ST.view.slice(1));
+  else a.innerHTML = PAGES[ST.view]();
+  if (/^L\d+$/.test(ST.view)) drawFilm(LS(+ST.view.slice(1)));
   if (ST.view === "anzan") { const box = $("pat"); for (let v = 0; v < 10; v++) { const c = document.createElement("div"); c.className = "pc"; box.appendChild(c); const h = document.createElement("div"); h.style.width = "100%"; c.appendChild(h); const bd = Board(h, 1, 0, { showNum: false, maxW: 70 }); bd.set([v], true); const t = document.createElement("b"); t.textContent = v; c.appendChild(t); } }
   if (ST.view === "shikumi") { const b = Board($("demo-sb"), 5, 4, { showNum: true, maxW: 340 }); b.set([0, 0, 0, 5, 7], true); }
   window.scrollTo(0, ST.scroll[ST.view] || 0);
 }
 function go(view) { ST.scroll[ST.view] = window.scrollY; ST.view = view; history.pushState({ v: view }, "", view === "home" ? location.pathname : "#" + view); render(); }
-window.addEventListener("popstate", () => { if (!$("sheet").hidden) { closePlayer(); return; } ST.scroll[ST.view] = window.scrollY; ST.view = (location.hash || "#home").slice(1); if (!PAGES[ST.view]) ST.view = "home"; render(); });
+const okView = v => !!PAGES[v] || (/^L\d+$/.test(v) && !!LS(+v.slice(1)));
+window.addEventListener("popstate", () => { if (!$("sheet").hidden) { closePlayer(); return; } ST.scroll[ST.view] = window.scrollY; ST.view = (location.hash || "#home").slice(1); if (!okView(ST.view)) ST.view = "home"; render(); });
 function runQ(q, fromHome, vis) {
   const p = parse(q); if (p.err !== undefined) { if (fromHome) $("q-err").textContent = p.err; return; }
   if (fromHome) $("q-err").textContent = "";
@@ -559,6 +688,7 @@ function kata(kind, d, n) {
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.page) { go(d.page); return; }
+  if (d.lesson) { const v = "L" + d.lesson; if (/^L\d+$/.test(ST.view)) { ST.scroll[ST.view] = 0; ST.view = v; history.replaceState({ v }, "", "#" + v); ST.scroll[v] = 0; render(); } else go(v); return; }
   if (b.hasAttribute("data-home")) { history.back(); return; }
   if (b.hasAttribute("data-go")) { ST.q = $("q").value; runQ(ST.q, true); return; }
   if (d.op) { const i = $("q"); if (d.op === "⌫") i.value = i.value.slice(0, -1); else i.value += d.op; ST.q = i.value; return; }
@@ -579,7 +709,7 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("input", e => { if (e.target.id === "q") ST.q = e.target.value; });
 let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (!$("sheet").hidden && PL.board) { PL.board.layout(); show(PL.i); } }, 150); });
-ST.view = (location.hash || "#home").slice(1); if (!PAGES[ST.view]) ST.view = "home";
+ST.view = (location.hash || "#home").slice(1); if (!okView(ST.view)) ST.view = "home";
 history.replaceState({ v: ST.view }, "", location.href);
 render();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
